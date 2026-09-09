@@ -1,22 +1,23 @@
-# Clash 白名单规则（自用）
+# Mihomo / Clash 白名单规则与订阅工具
 
-这是一套给 `Clash Verge / Mihomo / FlClash` 使用的白名单模式规则仓库。
+面向 `Mihomo`、`Clash Verge` 和 `FlClash` 的白名单模式规则与订阅合并工具。
 
 设计目标：
 
 - 国内站点与明确指定的服务直连
 - 其余未命中流量统一交给代理组
-- 不在仓库中保存真实节点信息
+- 规则、生成器和订阅合并流程可复现
+- 不在仓库中保存节点凭据或订阅令牌
 - 规则来源清晰，便于长期维护
 
 ## 项目结构
 
 - `rules/custom-direct.txt`
-  - 当前公开的自定义直连与代理例外规则
+  - 默认自定义直连与代理例外规则
 - `rules/custom-direct.private.txt`
-  - 你自己本地维护的私有直连规则，默认不提交
+  - 可选的本地扩展规则，默认不提交
 - `dist/whitelist-overlay.yaml`
-  - 根据当前规则生成的 Mihomo 覆写片段，默认使用现有订阅的 `节点选择` 组
+  - 根据默认规则生成的 Mihomo 覆写片段，使用现有订阅的 `节点选择` 组
 - `example/base-subscription.yaml`
   - 合并脚本示例输入
 - `scripts/build_overlay.py`
@@ -32,7 +33,7 @@
 
 ## 当前白名单策略
 
-当前版本基于 2026-09-05 的实际使用配置整理，核心顺序是：
+默认规则的匹配顺序是：
 
 1. `private`、`lancidr`、`GEOIP,LAN` 优先直连
 2. 自定义直连规则与 Google Play 代理例外按顺序匹配
@@ -76,7 +77,7 @@ python .\scripts\merge_subscription.py `
 如果后面要继续长期维护，这几个方向最值得继续做：
 
 - 增加一个自动校验工作流，检查生成后的 YAML 是否可被 Mihomo 正常读取
-- 把“发布到你自己的 VPS”整理成单独脚本
+- 增加发布到自托管规则源的辅助脚本
 - 把自定义规则按主题继续拆分，例如：
   - `ai-services`
   - `china-sites`
@@ -106,19 +107,19 @@ python .\scripts\merge_subscription.py `
 
 ## 安全说明
 
-本仓库公开包含当前自定义直连规则、代理例外、设备进程规则和规则构建脚本；这些规则本身可能暴露个人使用偏好。仍然不包含：
+项目公开包含默认直连规则、代理例外、客户端进程兼容规则和构建脚本。使用前请根据实际网络环境审查 `rules/custom-direct.txt`。仓库仍然不包含：
 
 - 实际节点地址
 - UUID / 密码 / Reality 公钥
 - 真实订阅链接中的敏感字段
-- `rules/custom-direct.private.txt` 中的未来私有规则
+- 使用者未提交的本地扩展规则
 
-当前公开规则之外的新增私有规则，仍建议放在：
+环境相关的扩展规则可以放在：
 
 - `rules/custom-direct.private.txt`
 - 本地或 VPS 环境中的私有规则源地址
 
-真实节点配置与最终订阅发布仍应放在你自己的服务器或私有配置中维护。
+真实节点配置与最终订阅发布应在私有运行环境中维护。
 
 ## 上游致谢
 

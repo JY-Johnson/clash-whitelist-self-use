@@ -1,8 +1,8 @@
-# Current public rule set, synchronized from the audited 2026-09-05 config.
+# Default public rule set for the Mihomo / Clash whitelist overlay.
 # This file contains routing rules only; node names, addresses, UUIDs, and
 # passwords are intentionally kept out of the public repository.
 
-# Personal site and subscription host
+# Project domain and public service host
 DOMAIN-SUFFIX,083105.xyz,DIRECT
 
 # Google Play exceptions: keep these before the general .cn direct rule.
@@ -33,7 +33,7 @@ PROCESS-NAME,steam.exe,DIRECT
 PROCESS-NAME,steamwebhelper.exe,DIRECT
 PROCESS-NAME,steamservice.exe,DIRECT
 
-# Local device and AI/API services
+# Local-network and AI/API compatibility
 IP-CIDR,192.168.0.10/32,DIRECT,no-resolve
 DOMAIN,openspeech.bytedance.com,DIRECT
 DOMAIN,api.shandianshuo.cn,DIRECT
@@ -63,7 +63,7 @@ DOMAIN-KEYWORD,keychron,DIRECT
 DOMAIN-SUFFIX,bing.com,DIRECT
 DOMAIN-SUFFIX,bing.net,DIRECT
 
-# Local tooling and vivo phone-link processes
+# Client tooling and phone-link process compatibility
 PROCESS-NAME,adb.exe,DIRECT
 PROCESS-NAME,openless.exe,DIRECT
 PROCESS-NAME,pcsuite.exe,DIRECT

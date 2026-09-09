@@ -6,11 +6,11 @@ All notable changes to this repository will be documented in this file.
 
 ### Changed
 
-- Published the current 2026-09-05 custom routing rules and Google Play proxy exceptions.
+- Published the current custom routing rules and Google Play proxy exceptions.
 - Updated the Mihomo DNS overlay to the validated local-listener and split-DNS configuration.
 - Added the `icloud`, `apple`, and `proxy` upstream rule providers; all eight providers now use YAML payloads from the public Loyalsoldier release.
 - Updated the merge and sync scripts to generate the current rule order and fallback-based proxy groups.
-- Kept node addresses, credentials, subscription tokens, and private test artifacts out of the repository.
+- Kept node addresses, credentials, subscription tokens, and local test artifacts out of the repository.
 
 ## 2026-07-04
 
@@ -26,7 +26,5 @@ All notable changes to this repository will be documented in this file.
 
 ### Changed
 
-- Repository branding renamed to `Clash 白名单规则（自用）`
-- GitHub repository renamed to `clash-whitelist-self-use`
-- Repository visibility changed from private to public
-- Public repository sanitized to remove real domains, private service rules, and local network specifics
+- Standardized the repository structure and public project documentation
+- Documented the public rule sources and privacy boundary
