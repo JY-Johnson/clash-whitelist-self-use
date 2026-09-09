@@ -12,11 +12,11 @@
 ## 项目结构
 
 - `rules/custom-direct.txt`
-  - 公开安全版示例直连规则
+  - 当前公开的自定义直连与代理例外规则
 - `rules/custom-direct.private.txt`
   - 你自己本地维护的私有直连规则，默认不提交
 - `dist/whitelist-overlay.yaml`
-  - 生成后的 Mihomo 覆写片段
+  - 根据当前规则生成的 Mihomo 覆写片段，默认使用现有订阅的 `节点选择` 组
 - `example/base-subscription.yaml`
   - 合并脚本示例输入
 - `scripts/build_overlay.py`
@@ -32,17 +32,15 @@
 
 ## 当前白名单策略
 
-核心思路只有一句话：
+当前版本基于 2026-09-05 的实际使用配置整理，核心顺序是：
 
-1. 自定义直连规则优先
-2. Loyalsoldier 白名单规则集命中则直连
-3. `GEOIP,LAN` / `GEOIP,CN` 直连
-4. 其余流量 `MATCH,代理模式`
+1. `private`、`lancidr`、`GEOIP,LAN` 优先直连
+2. 自定义直连规则与 Google Play 代理例外按顺序匹配
+3. Loyalsoldier 规则集命中后分别直连或交给 `节点选择`
+4. `GEOSITE,CN`、`cncidr`、`GEOIP,CN` 直连
+5. 其余流量 `MATCH,节点选择`
 
-默认模式组顺序：
-
-1. `绕过大陆丨白名单(Whitelist)`
-2. `绕过大陆丨黑名单(GFWlist)`
+合并脚本会生成 `GLOBAL`、`节点选择` 和 `自动故障转移` 三个策略组；故障转移组默认每 60 秒检查一次 Cloudflare HTTP 204。
 
 ## 使用方式
 
@@ -64,8 +62,7 @@ python .\scripts\build_overlay.py
 ```powershell
 python .\scripts\merge_subscription.py `
   --base .\example\base-subscription.yaml `
-  --output .\dist\subscription-merged.yaml `
-  --rules-base-url https://rules.example.com/loyalsoldier
+  --output .\dist\subscription-merged.yaml
 ```
 
 ### 3. 同步 Loyalsoldier 白名单规则集
@@ -87,17 +84,19 @@ python .\scripts\merge_subscription.py `
 
 ## 已采用的上游规则集
 
-仅接入适合白名单模式的部分：
+当前接入适合白名单模式的部分：
 
-- `applications`
-- `private`
+- `icloud`
+- `apple`
+- `proxy`
 - `direct`
-- `lancidr`
+- `private`
 - `cncidr`
+- `lancidr`
+- `applications`
 
 未接入：
 
-- `proxy`
 - `gfw`
 - `google`
 - `telegramcidr`
@@ -107,18 +106,17 @@ python .\scripts\merge_subscription.py `
 
 ## 安全说明
 
-本仓库不包含：
+本仓库公开包含当前自定义直连规则、代理例外、设备进程规则和规则构建脚本；这些规则本身可能暴露个人使用偏好。仍然不包含：
 
 - 实际节点地址
 - UUID / 密码 / Reality 公钥
 - 真实订阅链接中的敏感字段
-- 个人私用域名、内网主机地址、个人服务偏好清单
+- `rules/custom-direct.private.txt` 中的未来私有规则
 
-推荐做法：
+当前公开规则之外的新增私有规则，仍建议放在：
 
-- 把真实私有规则放到 `rules/custom-direct.private.txt`
-- 把真实规则源地址在本地或 VPS 环境中单独维护
-- 公共仓库只保留结构、脚本和公开安全版示例
+- `rules/custom-direct.private.txt`
+- 本地或 VPS 环境中的私有规则源地址
 
 真实节点配置与最终订阅发布仍应放在你自己的服务器或私有配置中维护。
 

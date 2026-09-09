@@ -7,11 +7,14 @@ PRIVATE_RULES_FILE = ROOT / "rules" / "custom-direct.private.txt"
 DIST_FILE = ROOT / "dist" / "whitelist-overlay.yaml"
 
 PROVIDERS = [
-    ("applications", "classical", "applications.txt"),
-    ("private", "domain", "private.txt"),
+    ("icloud", "domain", "icloud.txt"),
+    ("apple", "domain", "apple.txt"),
+    ("proxy", "domain", "proxy.txt"),
     ("direct", "domain", "direct.txt"),
-    ("lancidr", "ipcidr", "lancidr.txt"),
+    ("private", "domain", "private.txt"),
     ("cncidr", "ipcidr", "cncidr.txt"),
+    ("lancidr", "ipcidr", "lancidr.txt"),
+    ("applications", "classical", "applications.txt"),
 ]
 
 
@@ -37,8 +40,8 @@ def render_rule_providers(base_url: str) -> str:
                 f"  {name}:\n",
                 "    type: http\n",
                 f"    behavior: {behavior}\n",
-                "    format: text\n",
-                f"    path: ./ruleset/loyalsoldier/{filename}\n",
+                "    format: yaml\n",
+                f"    path: ./ruleset/loyalsoldier/{name}.yaml\n",
                 "    interval: 86400\n",
                 f"    url: {base_url.rstrip('/')}/{filename}\n",
             ]
@@ -46,42 +49,10 @@ def render_rule_providers(base_url: str) -> str:
     return "".join(lines)
 
 
-def render_proxy_groups() -> str:
-    return """proxy-groups:
-  - name: 代理模式
-    type: select
-    proxies:
-      - 绕过大陆丨白名单(Whitelist)
-      - 绕过大陆丨黑名单(GFWlist)
-
-  - name: 节点选择
-    type: select
-    proxies:
-      - PROXY
-      - DIRECT
-
-  - name: PROXY
-    type: select
-    proxies:
-      - 节点选择
-      - DIRECT
-
-  - name: 绕过大陆丨黑名单(GFWlist)
-    type: select
-    proxies:
-      - DIRECT
-
-  - name: 绕过大陆丨白名单(Whitelist)
-    type: select
-    proxies:
-      - PROXY
-"""
-
-
 def render_dns() -> str:
     return """dns:
   enable: true
-  listen: 0.0.0.0:1053
+  listen: 127.0.0.1:1053
   ipv6: false
   prefer-h3: false
   respect-rules: true
@@ -89,9 +60,11 @@ def render_dns() -> str:
   cache-algorithm: arc
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
   fake-ip-filter:
     - +.lan
     - +.local
+    - +.home.arpa
     - +.msftconnecttest.com
     - +.msftncsi.com
     - localhost.ptlogin2.qq.com
@@ -102,10 +75,7 @@ def render_dns() -> str:
     - 1.2.4.8
   nameserver:
     - https://cloudflare-dns.com/dns-query
-    - https://77.88.8.8/dns-query
-    - https://8.8.4.4/dns-query#ecs=1.1.1.1/24&ecs-override=true
-    - https://208.67.222.222/dns-query#ecs=1.1.1.1/24&ecs-override=true
-    - https://9.9.9.9/dns-query
+    - https://dns.google/dns-query
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
@@ -114,6 +84,18 @@ def render_dns() -> str:
     - https://doh.pub/dns-query
   direct-nameserver-follow-policy: false
   nameserver-policy:
+    '+.googleapis.cn':
+      - https://cloudflare-dns.com/dns-query
+      - https://dns.google/dns-query
+    '+.xn--ngstr-lra8j.com':
+      - https://cloudflare-dns.com/dns-query
+      - https://dns.google/dns-query
+    '+.xn--ngstr-cn-8za9o.com':
+      - https://cloudflare-dns.com/dns-query
+      - https://dns.google/dns-query
+    '+.cn':
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
     geosite:cn:
       - https://223.5.5.5/dns-query
       - https://doh.pub/dns-query
@@ -122,24 +104,34 @@ def render_dns() -> str:
 
 def render_rules(custom_rules: list[str]) -> str:
     lines = ["rules:\n"]
+    lines.extend(
+        [
+            "  - RULE-SET,private,DIRECT\n",
+            "  - RULE-SET,lancidr,DIRECT,no-resolve\n",
+            "  - GEOIP,LAN,DIRECT,no-resolve\n",
+        ]
+    )
     for rule in custom_rules:
         lines.append(f"  - {rule}\n")
     lines.extend(
         [
             "  - RULE-SET,applications,DIRECT\n",
-            "  - RULE-SET,private,DIRECT\n",
+            "  - RULE-SET,icloud,DIRECT\n",
+            "  - RULE-SET,apple,DIRECT\n",
+            "  - RULE-SET,proxy,节点选择\n",
             "  - RULE-SET,direct,DIRECT\n",
-            "  - RULE-SET,lancidr,DIRECT,no-resolve\n",
+            "  - GEOSITE,CN,DIRECT\n",
             "  - RULE-SET,cncidr,DIRECT,no-resolve\n",
-            "  - GEOIP,LAN,DIRECT,no-resolve\n",
             "  - GEOIP,CN,DIRECT,no-resolve\n",
-            "  - MATCH,代理模式\n",
+            "  - MATCH,节点选择\n",
         ]
     )
     return "".join(lines)
 
 
-def build(base_url: str = "https://rules.example.com/loyalsoldier") -> None:
+def build(
+    base_url: str = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release",
+) -> None:
     DIST_FILE.parent.mkdir(parents=True, exist_ok=True)
     custom_rules = load_custom_rules()
     output = [
@@ -148,11 +140,9 @@ def build(base_url: str = "https://rules.example.com/loyalsoldier") -> None:
         "\n",
         render_rule_providers(base_url),
         "\n",
-        render_proxy_groups(),
-        "\n",
         render_rules(custom_rules),
     ]
-    DIST_FILE.write_text("".join(output), encoding="utf-8")
+    DIST_FILE.write_text("".join(output), encoding="utf-8", newline="\n")
     print(f"wrote {DIST_FILE}")
 
 

@@ -1,22 +1,91 @@
-# Public-safe example rules only.
-# Put personal domains, local IPs, private services, and device-specific process rules
-# into rules/custom-direct.private.txt (ignored by git).
+# Current public rule set, synchronized from the audited 2026-09-05 config.
+# This file contains routing rules only; node names, addresses, UUIDs, and
+# passwords are intentionally kept out of the public repository.
 
-# Your own rule host or subscription domain
-DOMAIN-SUFFIX,your-domain.example,DIRECT
+# Personal site and subscription host
+DOMAIN-SUFFIX,083105.xyz,DIRECT
 
-# Optional local/private examples
-IP-CIDR,192.168.0.0/16,DIRECT
-DOMAIN-SUFFIX,lan,DIRECT
-DOMAIN-SUFFIX,local,DIRECT
+# Google Play exceptions: keep these before the general .cn direct rule.
+DOMAIN-SUFFIX,googleapis.cn,节点选择
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com,节点选择
+DOMAIN-SUFFIX,xn--ngstr-cn-8za9o.com,节点选择
 
-# Optional self-hosted services
-DOMAIN-SUFFIX,notes.example,DIRECT
-DOMAIN-SUFFIX,api.example,DIRECT
+# Mainland sites and current direct-service exceptions
+DOMAIN-SUFFIX,cn,DIRECT
+DOMAIN,api.dkby.com,DIRECT
+DOMAIN-SUFFIX,shu26.cfd,DIRECT
+DOMAIN,api.shuaiapi.com,DIRECT
 
-# Common local tooling examples
+# Steam and Steam++
+PROCESS-NAME,Steam++.exe,DIRECT
+PROCESS-NAME,Steam++.Accelerator.exe,DIRECT
+DOMAIN-SUFFIX,steampowered.com,DIRECT
+DOMAIN-SUFFIX,steamcommunity.com,DIRECT
+DOMAIN-SUFFIX,steamstatic.com,DIRECT
+DOMAIN-SUFFIX,steamcontent.com,DIRECT
+DOMAIN-SUFFIX,steamserver.net,DIRECT
+DOMAIN-SUFFIX,steam-chat.com,DIRECT
+DOMAIN-SUFFIX,steamgames.com,DIRECT
+DOMAIN,steamcdn-a.akamaihd.net,DIRECT
+DOMAIN,steamcommunity-a.akamaihd.net,DIRECT
+DOMAIN,steamuserimages-a.akamaihd.net,DIRECT
+PROCESS-NAME,steam.exe,DIRECT
+PROCESS-NAME,steamwebhelper.exe,DIRECT
+PROCESS-NAME,steamservice.exe,DIRECT
+
+# Local device and AI/API services
+IP-CIDR,192.168.0.10/32,DIRECT,no-resolve
+DOMAIN,openspeech.bytedance.com,DIRECT
+DOMAIN,api.shandianshuo.cn,DIRECT
+DOMAIN,api.zhongruanapi.dpdns.org,DIRECT
+DOMAIN-SUFFIX,deepseek.com,DIRECT
+DOMAIN-SUFFIX,volces.com,DIRECT
+DOMAIN-SUFFIX,aliyuncs.com,DIRECT
+DOMAIN-SUFFIX,qianwen.aliyun.com,DIRECT
+DOMAIN-SUFFIX,tongyi.aliyun.com,DIRECT
+DOMAIN-SUFFIX,gy.zenscaleai.com,DIRECT
+DOMAIN-SUFFIX,hongshi1024-l-api.hf.space,DIRECT
+
+# Public and shared services
+DOMAIN-SUFFIX,x666.me,DIRECT
+DOMAIN-SUFFIX,4router.net,DIRECT
+DOMAIN-SUFFIX,hezu.ink,DIRECT
+DOMAIN-SUFFIX,krill-ai.com,DIRECT
+DOMAIN-SUFFIX,cdn-krill-ai.com,DIRECT
+DOMAIN,new.sharedchat.cc,DIRECT
+DOMAIN,mxlsub.me,DIRECT
+DOMAIN,share.lzf.email,DIRECT
+DOMAIN-SUFFIX,jianguoyun.com,DIRECT
+DOMAIN-SUFFIX,temu.com,DIRECT
+DOMAIN-SUFFIX,test.dnngo.net,DIRECT
+DOMAIN-SUFFIX,tinypng.com,DIRECT
+DOMAIN-KEYWORD,keychron,DIRECT
+DOMAIN-SUFFIX,bing.com,DIRECT
+DOMAIN-SUFFIX,bing.net,DIRECT
+
+# Local tooling and vivo phone-link processes
 PROCESS-NAME,adb.exe,DIRECT
-PROCESS-NAME,ssh.exe,DIRECT
-
-# Common mainland traffic shortcut
-GEOSITE,CN,DIRECT
+PROCESS-NAME,openless.exe,DIRECT
+PROCESS-NAME,pcsuite.exe,DIRECT
+PROCESS-NAME,pcsuite_.exe,DIRECT
+PROCESS-NAME,ConnectStatus.exe,DIRECT
+PROCESS-NAME,pc_toast.exe,DIRECT
+PROCESS-NAME,phoneCall.exe,DIRECT
+PROCESS-NAME,PCMode.exe,DIRECT
+PROCESS-NAME,vdfs.exe,DIRECT
+PROCESS-NAME,vdfsServer.exe,DIRECT
+PROCESS-NAME,VivoExtScreen.exe,DIRECT
+PROCESS-NAME,vivoScreen.exe,DIRECT
+PROCESS-NAME,vivoScreenLauncher.exe,DIRECT
+PROCESS-NAME,vScreenCapture.exe,DIRECT
+PROCESS-NAME,vivoPreDetector.exe,DIRECT
+PROCESS-NAME,vivoDumpReport.exe,DIRECT
+PROCESS-NAME,vivo_file_drag.exe,DIRECT
+PROCESS-NAME,vivorelay.exe,DIRECT
+PROCESS-NAME,vivocontrol.exe,DIRECT
+PROCESS-NAME,vivo_remote_service.exe,DIRECT
+PROCESS-NAME,vivo_remote_watch.exe,DIRECT
+PROCESS-NAME,vivoesService.exe,DIRECT
+PROCESS-NAME,vivoesService_x64.exe,DIRECT
+PROCESS-NAME,vivoSyncService.exe,DIRECT
+PROCESS-NAME,vivoBackup.exe,DIRECT

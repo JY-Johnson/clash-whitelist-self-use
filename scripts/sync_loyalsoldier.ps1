@@ -4,19 +4,22 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$sources = @{
-  "applications.txt" = "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt"
-  "private.txt"      = "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt"
-  "direct.txt"       = "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt"
-  "lancidr.txt"      = "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt"
-  "cncidr.txt"       = "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt"
-}
+$sources = @(
+  @{ Name = "icloud.yaml";       Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt" }
+  @{ Name = "apple.yaml";        Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt" }
+  @{ Name = "proxy.yaml";        Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt" }
+  @{ Name = "direct.yaml";       Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt" }
+  @{ Name = "private.yaml";      Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt" }
+  @{ Name = "cncidr.yaml";       Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/cncidr.txt" }
+  @{ Name = "lancidr.yaml";      Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/lancidr.txt" }
+  @{ Name = "applications.yaml"; Url = "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt" }
+)
 
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 
-foreach ($name in $sources.Keys) {
-  $target = Join-Path $OutputDir $name
-  Invoke-WebRequest -Uri $sources[$name] -OutFile $target
-  Write-Output "synced $name"
+foreach ($source in $sources) {
+  $target = Join-Path $OutputDir $source.Name
+  Invoke-WebRequest -Uri $source.Url -OutFile $target
+  Write-Output "synced $($source.Name)"
 }
 

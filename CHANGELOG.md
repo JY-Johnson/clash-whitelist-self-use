@@ -2,6 +2,16 @@
 
 All notable changes to this repository will be documented in this file.
 
+## 2026-09-10
+
+### Changed
+
+- Published the current 2026-09-05 custom routing rules and Google Play proxy exceptions.
+- Updated the Mihomo DNS overlay to the validated local-listener and split-DNS configuration.
+- Added the `icloud`, `apple`, and `proxy` upstream rule providers; all eight providers now use YAML payloads from the public Loyalsoldier release.
+- Updated the merge and sync scripts to generate the current rule order and fallback-based proxy groups.
+- Kept node addresses, credentials, subscription tokens, and private test artifacts out of the repository.
+
 ## 2026-07-04
 
 ### Added

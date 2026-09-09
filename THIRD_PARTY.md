@@ -6,6 +6,9 @@
 
 - Project: [https://github.com/Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)
 - Used for:
+  - `icloud`
+  - `apple`
+  - `proxy`
   - `applications`
   - `private`
   - `direct`
@@ -36,4 +39,3 @@
 - 仓库作者整理的自定义规则结构
 
 第三方规则文件及其衍生分发方式，不自动转为 MIT；其许可证与使用条件以原项目为准。
-

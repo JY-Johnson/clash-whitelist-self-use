@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from build_overlay import PROVIDERS, load_custom_rules, render_rule_providers
+from build_overlay import load_custom_rules, render_rule_providers, render_rules
 
 
 def fmt_list(items, indent):
@@ -10,50 +10,31 @@ def fmt_list(items, indent):
 
 def build_proxy_groups(proxy_names: list[str]) -> str:
     groups = "proxy-groups:\n"
-    groups += "  - name: 代理模式\n"
+    groups += "  - name: GLOBAL\n"
     groups += "    type: select\n"
     groups += "    proxies:\n"
-    groups += "      - 绕过大陆丨白名单(Whitelist)\n"
-    groups += "      - 绕过大陆丨黑名单(GFWlist)\n\n"
+    groups += "      - 自动故障转移\n"
+    groups += "      - 节点选择\n"
+    groups += "      - DIRECT\n"
+    groups += "      - REJECT\n"
+    groups += "    default-selected: 自动故障转移\n\n"
     groups += "  - name: 节点选择\n"
     groups += "    type: select\n"
     groups += "    proxies:\n"
+    groups += "      - 自动故障转移\n"
     groups += fmt_list(proxy_names + ["DIRECT"], "      ")
-    groups += "\n"
-    groups += "  - name: PROXY\n"
-    groups += "    type: select\n"
+    groups += "    default-selected: 自动故障转移\n\n"
+    groups += "  - name: 自动故障转移\n"
+    groups += "    type: fallback\n"
     groups += "    proxies:\n"
-    groups += fmt_list(proxy_names + ["DIRECT"], "      ")
-    groups += "\n"
-    groups += "  - name: 绕过大陆丨黑名单(GFWlist)\n"
-    groups += "    type: select\n"
-    groups += "    proxies:\n"
-    groups += "      - DIRECT\n\n"
-    groups += "  - name: 绕过大陆丨白名单(Whitelist)\n"
-    groups += "    type: select\n"
-    groups += "    proxies:\n"
-    groups += "      - PROXY\n"
+    groups += fmt_list(proxy_names, "      ")
+    groups += "    url: https://cp.cloudflare.com/generate_204\n"
+    groups += "    interval: 60\n"
+    groups += "    timeout: 5000\n"
+    groups += "    lazy: false\n"
+    groups += "    expected-status: 204\n"
+    groups += "    max-failed-times: 3\n"
     return groups
-
-
-def build_rules() -> str:
-    custom_rules = load_custom_rules()
-    lines = ["rules:\n"]
-    for rule in custom_rules:
-        lines.append(f"  - {rule}\n")
-    lines.extend(
-        [
-            "  - RULE-SET,applications,DIRECT\n",
-            "  - RULE-SET,private,DIRECT\n",
-            "  - RULE-SET,direct,DIRECT\n",
-            "  - RULE-SET,lancidr,DIRECT,no-resolve\n",
-            "  - RULE-SET,cncidr,DIRECT,no-resolve\n",
-            "  - GEOIP,LAN,DIRECT,no-resolve\n",
-            "  - GEOIP,CN,DIRECT,no-resolve\n",
-            "  - MATCH,代理模式\n",
-        ]
-    )
-    return "".join(lines)
 
 
 def merge(base_path: Path, output_path: Path, rules_base_url: str) -> None:
@@ -82,7 +63,7 @@ def merge(base_path: Path, output_path: Path, rules_base_url: str) -> None:
     out += proxies_block.rstrip() + "\n\n"
     out += render_rule_providers(rules_base_url) + "\n"
     out += build_proxy_groups(proxy_names) + "\n"
-    out += build_rules()
+    out += render_rules(load_custom_rules())
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(out, encoding="utf-8")
@@ -95,7 +76,7 @@ def main():
     parser.add_argument("--output", required=True, help="Merged subscription yaml path")
     parser.add_argument(
         "--rules-base-url",
-        default="https://rules.example.com/loyalsoldier",
+        default="https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release",
         help="Base URL for self-hosted Loyalsoldier rule files",
     )
     args = parser.parse_args()
