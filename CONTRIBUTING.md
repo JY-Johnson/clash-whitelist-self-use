@@ -29,8 +29,12 @@ python .\scripts\build_overlay.py
 
 ## Release checklist
 
+Use Python 3.10+ and install the YAML dependency with `python -m pip install -r requirements.txt`.
+Keep local overlays in the ignored `dist/whitelist-overlay.private.yaml` by using `--private`.
+
 Before publishing a meaningful change, check:
 
+- `python -m unittest discover -s tests -v`
 - `python .\scripts\build_overlay.py`
 - `python .\scripts\merge_subscription.py --help`
 - the generated YAML still follows whitelist mode

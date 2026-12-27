@@ -45,6 +45,12 @@
 
 ## 使用方式
 
+使用 Python 3.10 或更高版本。在仓库根目录安装 YAML 解析依赖。
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
 ### 1. 仅维护规则
 
 直接编辑：
@@ -58,6 +64,8 @@
 python .\scripts\build_overlay.py
 ```
 
+默认只读取公开规则，生成可提交的 `dist/whitelist-overlay.yaml`。如需同时使用本地规则，运行 `python .\scripts\build_overlay.py --private`，输出到 Git 已忽略的 `dist/whitelist-overlay.private.yaml`。已有私有规则的用户请把本地覆写路径切换到该文件。
+
 ### 2. 合并到现有订阅
 
 ```powershell
@@ -66,17 +74,29 @@ python .\scripts\merge_subscription.py `
   --output .\dist\subscription-merged.yaml
 ```
 
+合并时自动包含本地扩展规则。输入可以提供 `proxies`、`proxy-providers` 或两者，支持行内节点和任意顶层键顺序。脚本会重建 `proxy-groups` 和 `rules`，更新同名白名单规则源，保留其他配置。原配置中引用旧策略组的自定义字段需要自行核对。
+
+输入输出需使用不同文件。输出含原订阅中的凭据，请仅在本地使用。示例输出路径已加入 `.gitignore`，改用其他路径时请避免提交成品。
+
 ### 3. 同步 Loyalsoldier 白名单规则集
 
 ```powershell
 .\scripts\sync_loyalsoldier.ps1 -OutputDir .\public\rules\loyalsoldier
 ```
 
-## 还建议补什么
+## 验证
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+CI 会检查合并行为、私有规则隔离、公开产物与源文件是否一致，并运行示例合并。测试使用本地示例，未连接实际节点。部署前仍需使用目标 Mihomo 版本检查配置与规则源的兼容性。
+
+## 后续方向
 
 如果后面要继续长期维护，这几个方向最值得继续做：
 
-- 增加一个自动校验工作流，检查生成后的 YAML 是否可被 Mihomo 正常读取
+- 增加 Mihomo 内核加载测试
 - 增加发布到自托管规则源的辅助脚本
 - 把自定义规则按主题继续拆分，例如：
   - `ai-services`
