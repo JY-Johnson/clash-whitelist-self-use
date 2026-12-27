@@ -2,6 +2,12 @@
 
 All notable changes to this repository will be documented in this file.
 
+## Unreleased
+
+- Parse subscriptions as YAML and preserve unrelated settings. Accept inline nodes and proxy providers.
+- Generate public and local overlays separately. Use `build_overlay.py --private` for local rules.
+- Install `requirements.txt` before running either Python script. CI checks the public artifact and merge behavior.
+
 ## 2026-09-10
 
 ### Changed

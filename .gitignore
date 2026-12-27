@@ -1,4 +1,6 @@
 dist/subscription-merged.yaml
+dist/whitelist-overlay.private.yaml
+.venv/
 public/rules/loyalsoldier/
 !public/rules/loyalsoldier/.gitkeep
 __pycache__/
